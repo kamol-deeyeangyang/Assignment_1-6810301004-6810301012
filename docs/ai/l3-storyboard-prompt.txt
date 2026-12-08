@@ -1,0 +1,34 @@
+Tool: Claude Opus 5.5 (Claude Code, desktop app)
+Date: 2026-12-08
+Output: docs/ai/l3-storyboard-check-out.md, docs/ai/l3-storyboard-check-in.md, and two reference images (not submitted)
+Note: the requests were made in Thai over several chat turns; this file puts them together as one prompt.
+
+--- prompt ---
+Draw a storyboard for each of the two team stories below, as a draft we will redraw by hand.
+
+1. One storyboard per story, 3 or more screens each, in the order the user sees them.
+2. Each storyboard has a happy path and at least one sad path screen, taken from the story's sad path.
+3. Show every screen as a low-fidelity wireframe: fields, buttons and messages only, no colours or logos.
+   Underline everything the user can click, and draw an arrow from what is clicked to the screen it opens.
+4. Use made-up data only: borrower ID 6800000001, no names, no phone numbers.
+   Store only the institutional ID and email, as the intent's Constraints say.
+5. Do not answer the intent's open questions for the customer (loan length 3 or 7 days, who pays for damage).
+   List what each storyboard leaves undecided at the end.
+6. Leave out what belongs to other stories (borrowing limits #4, suspension #5, reservations #9).
+
+Then make one A4 landscape reference image of each finished storyboard that we can print and copy by hand.
+
+--- story #2: Check out an item ---
+As a technical staff member
+So that every loan is recorded without a spreadsheet
+I want to check out an available item to a borrower with a due date set by the item's category
+Sad path: when the item is already on loan, the system refuses with "Item is not available".
+
+--- story #3: Check in an item and record its condition ---
+As a technical staff member
+So that the next borrower gets a working item and damage is on record
+I want to check in a returned item and record its condition (good, damaged)
+Sad path: when the item is checked in as "damaged" with a note, its status becomes "under repair" and it cannot be borrowed.
+
+--- context given ---
+docs/intent/product.md and docs/ai/backlog-review.md of the team repository se-team-16.
