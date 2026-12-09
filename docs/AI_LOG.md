@@ -2,3 +2,4 @@
 
 | Date | Who | Tool | What it produced | How it was verified | Kept or rejected |
 |---|---|---|---|---|---|
+| 2026-12-08 | @Tigger-TH | Claude Opus 5.5 (Claude Code) | แบบร่าง storyboard แบบตัวอักษร `docs/ai/l3-storyboard-check-out.md`, `docs/ai/l3-storyboard-check-in.md` | เทียบกับ story #2, #3 บน board และ intent ของทีม ใช้รหัสผู้ยืมสมมติ | Kept เป็นแบบร่าง ภาพจริงวาดมือ |
