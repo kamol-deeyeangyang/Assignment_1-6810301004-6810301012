@@ -2,6 +2,7 @@ package th.ac.cdti.rottenpotatoes.domain;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** An unmodifiable list of movies with queries over it. */
@@ -22,6 +23,7 @@ public final class MovieCatalog {
    *
    * @param rating the rating to keep
    * @return the matching movies, ordered by title ignoring case
+   * @see #findByRating(Rating)
    */
   public List<Movie> byRating(Rating rating) {
     return movies.stream()
@@ -70,9 +72,13 @@ public final class MovieCatalog {
    * @param rating the rating to match
    * @return an unmodifiable list of the matching movies in catalogue order, empty when none
    * @throws NullPointerException if {@code rating} is {@code null}
+   * @see #byRating(Rating)
    */
   public List<Movie> findByRating(Rating rating) {
-    throw new UnsupportedOperationException("A1: not implemented yet, see the Javadoc contract");
+    Objects.requireNonNull(rating, "rating");
+    return movies.stream()
+        .filter(movie -> movie.rating() == rating)
+        .toList();
   }
 
   /**
