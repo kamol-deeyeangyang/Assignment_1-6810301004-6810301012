@@ -43,17 +43,45 @@ This runs the unit tests and the Cucumber features. The coverage report is `targ
 | "No movies with this rating" message | No | No | No (only the empty list is checked) |
 | Web page | No | No | No |
 
-## Risks
+## Prioritization
 
-**Draft: team to review**
+**Draft: the team has not agreed this order and the customer proxy has not confirmed it.** The same priorities are set on the [Jira board](https://kamoldeeyeangyang.atlassian.net/jira/software/projects/A01/boards/34).
 
-| Risk | Likelihood | Impact | Mitigation | Owner |
+| Order | Priority | Stories | Points | Why |
 |---|---|---|---|---|
-| CI stays green when coverage is below 60%, because `haltOnFailure` is `false` in `pom.xml` | Medium | Medium | Set it to `true`, or read the coverage report in every PR | TBD |
-| `byRating` (sorted by title) and `findByRating` (catalog order, rejects null) are confused. The filter feature tests only `byRating` | Medium | Medium | Choose one for the web page and test that one in the feature | TBD |
-| Users see an empty list with no explanation, because the message is not built | High | Medium | Build the message with the web page and add a scenario | TBD |
-| A rating from a URL is not valid. Today ratings come only from our own code ([A1.md](docs/A1.md)) | Medium | High | Validate the input and add a sad-path test when the web page is added | TBD |
-| AI or sample tests pass while the code breaks the contract, as happened with the A1 draft | Medium | High | Write the contract first, then write tests from the contract | TBD |
+| 1 | High | [A01-3](https://kamoldeeyeangyang.atlassian.net/browse/A01-3) filter by rating, [A01-4](https://kamoldeeyeangyang.atlassian.net/browse/A01-4) sort, [A01-5](https://kamoldeeyeangyang.atlassian.net/browse/A01-5) find by rating in catalog order | 2 + 2 + 3 | The proxy confirmed A01-3 and A01-4. A01-5 is the A1 task; its story is still a draft |
+| 2 | Medium | [A01-6](https://kamoldeeyeangyang.atlassian.net/browse/A01-6) find by title, [A01-7](https://kamoldeeyeangyang.atlassian.net/browse/A01-7) newest movies only | 1 + 1 | Small; the code exists and only the feature files are missing |
+| 3 | Low | [A01-8](https://kamoldeeyeangyang.atlassian.net/browse/A01-8), [A01-18](https://kamoldeeyeangyang.atlassian.net/browse/A01-18), [A01-19](https://kamoldeeyeangyang.atlassian.net/browse/A01-19), [A01-20](https://kamoldeeyeangyang.atlassian.net/browse/A01-20), [A01-22](https://kamoldeeyeangyang.atlassian.net/browse/A01-22), [A01-23](https://kamoldeeyeangyang.atlassian.net/browse/A01-23) | 1 + 2 + 1 + 2 + 1 + 2 | Drafts that wait for the proxy. A01-8 also needs the web page |
+| Ask first | Low | [A01-21](https://kamoldeeyeangyang.atlassian.net/browse/A01-21) choose several ratings | 3 | The proxy decided on one rating at a time ([L3.md](docs/L3.md)) |
+
+Total: 12 stories, 21 points. Points are proposals.
+
+**Velocity, Sprint 1 (23 Dec 2026 to 6 Jan 2027): 0 so far.** Only stories that the customer proxy accepts count. Three stories (7 points) are delivered and wait for acceptance.
+
+## Risk management
+
+**Draft: the team has to review the scores and choose the owners.**
+
+Score = likelihood x impact, with Low = 1, Medium = 2, High = 3. Risks that score 6 or more are above the cut line and need a plan.
+
+| # | Risk | Likelihood | Impact | Score | Mitigation | Owner |
+|---|---|---|---|---|---|---|
+| 1 | AI or sample tests pass while the code breaks the contract, as happened with the A1 draft | Medium (2) | High (3) | **6** | Write the contract first, then write tests from the contract | TBD |
+| 2 | A rating from a URL is not valid. Today ratings come only from our own code ([A1.md](docs/A1.md)) | Medium (2) | High (3) | **6** | Validate the input and add a sad-path test when the web page is added | TBD |
+| 3 | Users see an empty list with no explanation, because the message is not built | High (3) | Medium (2) | **6** | Build the message with the web page and add a scenario | TBD |
+| | **Cut line: plans are needed above this row** | | | | | |
+| 4 | CI stays green when coverage is below 60%, because `haltOnFailure` is `false` in `pom.xml` | Medium (2) | Medium (2) | 4 | Set it to `true`, or read the coverage report in every PR | TBD |
+| 5 | `byRating` (sorted by title) and `findByRating` (catalog order, rejects null) are confused. The filter feature tests only `byRating` | Medium (2) | Medium (2) | 4 | Choose one for the web page and test that one in the feature | TBD |
+
+Risks 1 to 3 have the same score. Risk 1 comes first because it already happened.
+
+### Plans for the risks above the cut line
+
+| # | Prevent | Watch for | If it happens |
+|---|---|---|---|
+| 1 | Commit the contract before any code. Compare each test with the contract | A pull request where code and tests arrive together with no contract commit before them | Restore the contract, write tests from it, then fix the code, as in [pull request #2](https://github.com/kamol-deeyeangyang/Assignment_1-6810301004-6810301012/pull/2) |
+| 2 | Convert the text with `Rating.fromLabel`, which rejects unknown labels | A web request that reaches the catalog without this check | Return a clear error to the user and add the failing value as a test |
+| 3 | Build [A01-8](https://kamoldeeyeangyang.atlassian.net/browse/A01-8) together with the web page | A page that shows an empty list and no text | Add the message and a scenario before the story is accepted |
 
 ## AI use
 
@@ -61,7 +89,7 @@ This runs the unit tests and the Cucumber features. The coverage report is `targ
 - **findByRating (2026-12-22):** the first draft and 2 tests were the instructor's sample. Claude Code helped with test skeletons, critique sheet wording, joining our reflection answers into sentences, the log row, formatting and checking.
 - **How we checked findByRating:** 4 tests from the contract; 3 failed on the draft. We rejected the draft's method body and null test, and kept 1 test and the `@see` idea.
 
-- **README and Jira board (2026-12-23):** Claude Code drafted this README, the risk table, and the wording and points of the stories marked `draft-needs-team-review` in Jira. The team still has to review them, and the customer proxy has not confirmed those stories.
+- **README and Jira board (2026-12-23):** Claude Code drafted this README, the priorities, the risk scores and plans, and the wording and points of the stories marked `draft-needs-team-review` in Jira. The team still has to review them, and the customer proxy has not confirmed those stories.
 - **Lab L3 requirements:** the AI use for the story drafts is recorded in [docs/L3.md](docs/L3.md).
 
 Details: [docs/AI_LOG.md](docs/AI_LOG.md) and [docs/A1.md](docs/A1.md).
