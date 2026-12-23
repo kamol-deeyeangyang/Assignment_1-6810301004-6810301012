@@ -1,70 +1,74 @@
-# Rotten Potatoes (310-2205 วิศวกรรมซอฟต์แวร์ 2/2569)
+# Rotten Potatoes: Movie Filter and Sort (Assignment 1)
 
-Template repository for Lab L1 (310-2205 Software Engineering, semester 2/2569).
+[![ci](https://github.com/kamol-deeyeangyang/Assignment_1-6810301004-6810301012/actions/workflows/ci.yml/badge.svg)](https://github.com/kamol-deeyeangyang/Assignment_1-6810301004-6810301012/actions/workflows/ci.yml)
 
-![ci](https://github.com/kamol-deeyeangyang/rottenpotatoes-pair-6810301004-6810301012/actions/workflows/ci.yml/badge.svg)
+310-2205 Software Engineering, semester 2/2569.
+Team: [kamol-deeyeangyang](https://github.com/kamol-deeyeangyang) and [Tigger-TH](https://github.com/Tigger-TH).
 
-## เริ่มที่นี่ (Start here)
+## Vision
 
-1. เข้าสู่ระบบ GitHub แล้วกดปุ่ม **Use this template** ด้านขวาบน เลือก **Create a new repository**
-2. Owner = บัญชีของคุณ, Repository name = `rottenpotatoes-<รหัสนักศึกษา>`, Public, ไม่ติ๊ก Include all branches แล้วกด **Create repository from template**
-3. เปิด IntelliJ IDEA กด **Clone Repository**, เลือก GitHub ด้านซ้าย, เลือก repository ใหม่ของคุณ, กด Clone แล้วกด **Trust Project**
-4. เปิด Terminal ใน IntelliJ แล้วรัน `./mvnw -B verify` (Windows: `mvnw.cmd -B verify`) ต้องจบด้วย `BUILD SUCCESS`
-5. ทำ Lab L1 ตามสไลด์ แล้วกรอก `docs/L1.md`
+The movie list is too long to browse easily, so parents must open and check movies one by one. We let users choose a rating (G, PG, PG-13, R or NC-17) to filter the catalog themselves, and see the newest movies first. It is for parents first, then every moviegoer. It needs no login and stores no personal data. Full text: [docs/intent/movie-filter.md](docs/intent/movie-filter.md).
 
-(Sign in, use this template to create `rottenpotatoes-<student id>` under your own account, clone it in IntelliJ IDEA, run `./mvnw -B verify`, then follow the L1 slides.)
+## Links
 
-## วิธี build
+- [Jira board](https://kamoldeeyeangyang.atlassian.net/jira/software/projects/A01/boards/34)
+- [Pull request #2: findByRating](https://github.com/kamol-deeyeangyang/Assignment_1-6810301004-6810301012/pull/2) and its [critique sheet](docs/A1.md)
+- Features: [movie_filter.feature](src/test/resources/features/movie_filter.feature), [movie_sort.feature](src/test/resources/features/movie_sort.feature)
+- Lo-Fi: [filter screen](docs/lofi/rp-filter.jpg), [story cards](docs/lofi/rp-stories.jpg)
+- Code: [MovieCatalog.java](src/main/java/th/ac/cdti/rottenpotatoes/domain/MovieCatalog.java)
 
-How to build. Requires JDK 25 (check with `java -version`).
+## Run the tests
+
+You need JDK 25 (check with `java -version`). You do not need to install Maven.
+
+```powershell
+.\mvnw.cmd -B verify   # Windows
+```
 
 ```bash
-./mvnw -B verify      # macOS / Linux
-mvnw.cmd -B verify    # Windows
+./mvnw -B verify       # macOS / Linux
 ```
 
-## โครงสร้าง
+This runs the unit tests and the Cucumber features. The coverage report is `target/site/jacoco/index.html`.
 
-Project structure.
+## Status
 
-```
-.devcontainer/devcontainer.json   ตั้งค่า Dev Container / Codespaces (JDK 25)
-.github/workflows/ci.yml          CI: build + test + coverage ทุกครั้งที่ push
-.mvn/wrapper/, mvnw, mvnw.cmd     Maven Wrapper (ไม่ต้องติดตั้ง Maven เอง)
-docs/L1.md                        lab passport ของ L1 ที่ต้องกรอก
-docs/AI_LOG.md                    บันทึกการใช้ AI
-pom.xml                           ไฟล์ build: Java 25, Spring Boot 4.1.2, JaCoCo, Checkstyle
-src/main/java/.../Greeting.java   class ตัวอย่างให้ build เขียวตั้งแต่วันแรก
-src/test/java/.../GreetingTest.java  test ตัวอย่าง (JUnit 6 + AssertJ)
-```
+| Item | Code | Unit test | Feature scenario |
+|---|---|---|---|
+| Filter by rating | Yes | Yes | Yes |
+| Sort newest first | Yes | Yes | Yes |
+| Sort by title | Yes | Yes | Empty catalog only |
+| Limit the list to the newest N movies | Yes | Yes | No |
+| Find by title | Yes | Yes | No |
+| "No movies with this rating" message | No | No | No (only the empty list is checked) |
+| Web page | No | No | No |
 
-## L1 checklist
+## Risks
 
-Lab L1 checklist.
+**Draft: team to review**
 
-- [ ] build เขียว: `./mvnw -B verify` ผ่านบนเครื่องของคุณ (build is green)
-- [ ] commit แดง: เพิ่ม `FizzBuzzTest` แล้ว commit ตอนที่ test ยังไม่ผ่าน (red commit)
-- [ ] commit เขียว: เขียน `FizzBuzz` ให้ test ผ่าน แล้ว commit (green commit)
-- [ ] push แล้ว CI เขียวบน GitHub (push and CI is green)
-- [ ] กรอก `docs/L1.md` ครบ (lab passport filled in)
+| Risk | Likelihood | Impact | Mitigation | Owner |
+|---|---|---|---|---|
+| CI stays green when coverage is below 60%, because `haltOnFailure` is `false` in `pom.xml` | Medium | Medium | Set it to `true`, or read the coverage report in every PR | TBD |
+| `byRating` (sorted by title) and `findByRating` (catalog order, rejects null) are confused. The filter feature tests only `byRating` | Medium | Medium | Choose one for the web page and test that one in the feature | TBD |
+| Users see an empty list with no explanation, because the message is not built | High | Medium | Build the message with the web page and add a scenario | TBD |
+| A rating from a URL is not valid. Today ratings come only from our own code ([A1.md](docs/A1.md)) | Medium | High | Validate the input and add a sad-path test when the web page is added | TBD |
+| AI or sample tests pass while the code breaks the contract, as happened with the A1 draft | Medium | High | Write the contract first, then write tests from the contract | TBD |
 
-## ที่มาของเครื่องมือ
+## AI use
 
-Where the tools come from. ทุกรายการดาวน์โหลดจากผู้พัฒนาโดยตรงผ่าน HTTPS (checked 6 Nov 2026).
+- **Storyboards (2026-12-08):** Claude Code (Claude Opus 5.5) made text drafts of two storyboards. We checked them against the stories and drew the final pictures by hand.
+- **findByRating (2026-12-22):** the first draft and 2 tests were the instructor's sample. Claude Code helped with test skeletons, critique sheet wording, joining our reflection answers into sentences, the log row, formatting and checking.
+- **How we checked findByRating:** 4 tests from the contract; 3 failed on the draft. We rejected the draft's method body and null test, and kept 1 test and the `@see` idea.
 
-| เครื่องมือ (tool) | ผู้ดูแล (maintainer) | แหล่ง (source) |
-|---|---|---|
-| JDK 25 Eclipse Temurin | Eclipse Adoptium | adoptium.net; Windows `winget install EclipseAdoptium.Temurin.25.JDK`; macOS `brew install --cask temurin@25` |
-| Git | Git project, Git for Windows | git-scm.com (macOS: Xcode Command Line Tools) |
-| IntelliJ IDEA (free, unified since 2025.3) | JetBrains | jetbrains.com/idea |
-| Apache Maven 3.9.11 | Apache Software Foundation | `mvnw` downloads it from repo.maven.apache.org and checks the SHA-256 pinned in `.mvn/wrapper/maven-wrapper.properties` |
-| Spring Boot 4.1.2, JUnit 6.0.3, AssertJ 3.27.7, Mockito 5.23.0, JaCoCo 0.8.14, maven-checkstyle-plugin 3.6.0 | Spring team (Broadcom), JUnit, AssertJ, Mockito, EclEmma, Apache Maven, Checkstyle | Maven Central, versions from the Spring Boot BOM (`./mvnw dependency:tree`) |
-| GitHub Actions `actions/checkout@v7`, `actions/setup-java@v6`, `actions/upload-artifact@v7` | GitHub | github.com/actions |
-| Dev container `mcr.microsoft.com/devcontainers/java:25`; VS Code extensions Extension Pack for Java (Microsoft), Spring Boot Tools (VMware), Cucumber (Cucumber) | Microsoft, VMware, Cucumber | mcr.microsoft.com, marketplace.visualstudio.com |
+- **README and Jira board (2026-12-23):** Claude Code drafted this README, the risk table, and the wording and points of the stories marked `draft-needs-team-review` in Jira. The team still has to review them, and the customer proxy has not confirmed those stories.
+- **Lab L3 requirements:** the AI use for the story drafts is recorded in [docs/L3.md](docs/L3.md).
 
-ถ้าเพิ่ม dependency ใหม่ ให้ตรวจผู้ดูแลและแหล่งแบบเดียวกัน แล้วบันทึกใน `docs/L1.md` (Before adding a dependency, check its maintainer and source the same way and record it.)
+Details: [docs/AI_LOG.md](docs/AI_LOG.md) and [docs/A1.md](docs/A1.md).
 
-## นโยบาย AI ขั้น R0
+## References
 
-AI policy, level R0: ถามให้ AI อธิบายได้ แต่ห้ามวางcode หรือ test ที่ AI เขียนให้ และให้เขียนบรรทัด `AI used for: … / none` ใน `docs/L1.md`
-(Ask AI to explain, never paste AI-written code or tests; record it in the `AI used for:` line.)
+<!-- TODO: add at least 2 sources that you have opened yourselves. Delete this comment after. -->
+
+1. **TODO:** author, title, year, link or page, date opened, and what we used it for
+2. **TODO:** author, title, year, link or page, date opened, and what we used it for
