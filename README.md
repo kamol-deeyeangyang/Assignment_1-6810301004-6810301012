@@ -43,6 +43,28 @@ This runs the unit tests and the Cucumber features. The coverage report is `targ
 | "No movies with this rating" message | No | No | No (only the empty list is checked) |
 | Web page | No | No | No |
 
+## Traceability
+
+From the customer's words to the code. Sources: [intent](docs/intent/movie-filter.md), [story cards](docs/lofi/rp-stories.jpg), [filter screen](docs/lofi/rp-filter.jpg), [MovieSteps](src/test/java/th/ac/cdti/rottenpotatoes/acceptance/MovieSteps.java) (steps), [MovieCatalog](src/main/java/th/ac/cdti/rottenpotatoes/domain/MovieCatalog.java) (code), [MovieCatalogTest](src/test/java/th/ac/cdti/rottenpotatoes/domain/MovieCatalogTest.java) (unit tests).
+
+| Story | From | Scenario | Step and method | Unit test |
+|---|---|---|---|---|
+| A01-3 filter by rating | Card 1 | [movie_filter.feature](src/test/resources/features/movie_filter.feature): happy and sad path | `filterMoviesByRating` calls `byRating` | `byRatingFiltersAndSortsByTitle` |
+| A01-4 sort movies | Card 2 | [movie_sort.feature](src/test/resources/features/movie_sort.feature): newest first, empty catalog | `sortMoviesNewestFirst` calls `newestFirst`; `sortMoviesAlphabetically` calls `titlesSorted` | `newestFirstKeepsOnlyTheLimit`, `titlesSortedIgnoresCase` |
+| A01-5 find by rating, catalog order | [A1 contract](docs/A1.md) | None | `findByRating`, no step | 5 tests named `findByRating...` |
+| A01-6 find by title | Lab L2 code; story written later | None | `findByTitle`, no step | `findByTitleIgnoresCase`, `findByTitleIsEmptyWhenMissing` |
+| A01-7 newest movies only | Lab L2 code; story written later | None for the limit | `newestFirst`, no step for the limit | `newestFirstKeepsOnlyTheLimit` |
+| A01-8 "No movies with this rating" | Card 3, screen 3 | Partial: the filter sad path checks only the empty list | No code yet for the message | None |
+| A01-18 newest first within a rating | Intent, Proposed outcome | None | No code yet | None |
+| A01-19 clear the filter | "Show all" on the screen | None | No code yet | None |
+| A01-20 movie details | Draft, no customer request found | None | No code yet | None |
+| A01-21 several ratings | Draft, against the proxy's answer ([L3.md](docs/L3.md)) | None | No code yet | None |
+| A01-22 number of matches | Draft, no customer request found | None | No code yet | None |
+| A01-23 between two dates | Draft, no customer request found | None | No code yet | None |
+
+- **Known gap:** the intent asks for the filtered movies newest first, but `byRating` orders them by title. A01-18 covers this.
+- **Order in time:** `byRating`, `newestFirst`, `titlesSorted` and `findByTitle` come from Lab L2, before the intent. Lab L3 added the scenarios and steps that connect the customer's words to them.
+
 ## Prioritization
 
 **Draft: the team has not agreed this order and the customer proxy has not confirmed it.** The same priorities are set on the [Jira board](https://kamoldeeyeangyang.atlassian.net/jira/software/projects/A01/boards/34).
@@ -51,7 +73,7 @@ This runs the unit tests and the Cucumber features. The coverage report is `targ
 |---|---|---|---|---|
 | 1 | High | [A01-3](https://kamoldeeyeangyang.atlassian.net/browse/A01-3) filter by rating, [A01-4](https://kamoldeeyeangyang.atlassian.net/browse/A01-4) sort, [A01-5](https://kamoldeeyeangyang.atlassian.net/browse/A01-5) find by rating in catalog order | 2 + 2 + 3 | The proxy confirmed A01-3 and A01-4. A01-5 is the A1 task; its story is still a draft |
 | 2 | Medium | [A01-6](https://kamoldeeyeangyang.atlassian.net/browse/A01-6) find by title, [A01-7](https://kamoldeeyeangyang.atlassian.net/browse/A01-7) newest movies only | 1 + 1 | Small; the code exists and only the feature files are missing |
-| 3 | Low | [A01-8](https://kamoldeeyeangyang.atlassian.net/browse/A01-8), [A01-18](https://kamoldeeyeangyang.atlassian.net/browse/A01-18), [A01-19](https://kamoldeeyeangyang.atlassian.net/browse/A01-19), [A01-20](https://kamoldeeyeangyang.atlassian.net/browse/A01-20), [A01-22](https://kamoldeeyeangyang.atlassian.net/browse/A01-22), [A01-23](https://kamoldeeyeangyang.atlassian.net/browse/A01-23) | 1 + 2 + 1 + 2 + 1 + 2 | Drafts that wait for the proxy. A01-8 also needs the web page |
+| 3 | Low | [A01-8](https://kamoldeeyeangyang.atlassian.net/browse/A01-8), [A01-18](https://kamoldeeyeangyang.atlassian.net/browse/A01-18), [A01-19](https://kamoldeeyeangyang.atlassian.net/browse/A01-19), [A01-20](https://kamoldeeyeangyang.atlassian.net/browse/A01-20), [A01-22](https://kamoldeeyeangyang.atlassian.net/browse/A01-22), [A01-23](https://kamoldeeyeangyang.atlassian.net/browse/A01-23) | 1 + 2 + 1 + 2 + 1 + 2 | Drafts that wait for the proxy. The proxy confirmed the message of A01-8 on card 3, but it needs the web page. A01-18 comes from the intent, so ask about it first |
 | Ask first | Low | [A01-21](https://kamoldeeyeangyang.atlassian.net/browse/A01-21) choose several ratings | 3 | The proxy decided on one rating at a time ([L3.md](docs/L3.md)) |
 
 Total: 12 stories, 21 points. Points are proposals.
@@ -89,7 +111,7 @@ Risks 1 to 3 have the same score. Risk 1 comes first because it already happened
 - **findByRating (2026-12-22):** the first draft and 2 tests were the instructor's sample. Claude Code helped with test skeletons, critique sheet wording, joining our reflection answers into sentences, the log row, formatting and checking.
 - **How we checked findByRating:** 4 tests from the contract; 3 failed on the draft. We rejected the draft's method body and null test, and kept 1 test and the `@see` idea.
 
-- **README and Jira board (2026-12-23):** Claude Code drafted this README, the priorities, the risk scores and plans, and the wording and points of the stories marked `draft-needs-team-review` in Jira. The team still has to review them, and the customer proxy has not confirmed those stories.
+- **README and Jira board (2026-12-23):** Claude Code drafted this README, the traceability table, the priorities, the risk scores and plans, and the wording and points of the stories marked `draft-needs-team-review` in Jira. The team still has to review them, and the customer proxy has not confirmed those stories.
 - **Lab L3 requirements:** the AI use for the story drafts is recorded in [docs/L3.md](docs/L3.md).
 
 Details: [docs/AI_LOG.md](docs/AI_LOG.md) and [docs/A1.md](docs/A1.md).
